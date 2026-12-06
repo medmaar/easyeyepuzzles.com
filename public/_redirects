@@ -1,0 +1,13 @@
+/negozio /books 301
+/negozio/* /books/:splat 301
+/checkout/* /books 302
+/books/parole-intrecciate-anziani-ipovedenti /books 302
+/books/parole-intrecciate-anziani-adulti /books 302
+/books/giochi-di-memoria-per-anziani /books 302
+/books/giochi-di-memoria-anziani-intelligenti /books 302
+/books/viaggio-per-italia-esercizi-variati /books 302
+/books/viaggio-per-italia-libro-attivita /books 302
+/books/cruciverba-per-anziani-e-adulti /books 302
+/books/mots-croises-seniors-malvoyants /books 302
+/books/mots-meles-seniors-malvoyants /books 302
+/books/mots-meles-malvoyants /books 302
