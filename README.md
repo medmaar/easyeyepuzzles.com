@@ -33,3 +33,14 @@ powershell -ExecutionPolicy Bypass -File tools/build.ps1
 - Framework preset: None
 - Build command: *(empty)*
 - Build output directory: `public`
+
+## Italian shop (/negozio)
+
+The Italian shop pages (`public/negozio.html` and `public/negozio/<id>.html`) are built from `data/negozio.json`. Each product has its own Hotmart offer code (`"offer"`) for the overlay checkout. Covers live in `public/assets/negozio/<id>.jpg`.
+
+```bash
+python3 tools/build_negozio.py            # rebuild pages
+python3 tools/build_negozio.py "<folder>"  # also re-convert covers from the source PNG folders
+```
+
+Run it after `tools/build.ps1` when the shared header or footer changes, because it copies them from `public/books.html`.

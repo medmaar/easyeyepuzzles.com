@@ -52,6 +52,7 @@ function Layout([string]$title, [string]$desc, [string]$path, [string]$active, [
     @{ href = '/'; label = 'Home'; key = 'home' },
     @{ href = '/books'; label = 'All Books'; key = 'books' },
     @{ href = '/bundles'; label = 'Bundles'; key = 'bundles' },
+    @{ href = '/negozio'; label = 'Italian Shop'; key = 'negozio' },
     @{ href = '/about'; label = 'About'; key = 'about' },
     @{ href = '/contact'; label = 'Contact'; key = 'contact' }
   )
@@ -122,6 +123,7 @@ $body
           <li><a href="/books?type=word-search">Word search</a></li>
           <li><a href="/books?type=crossword">Crosswords</a></li>
           <li><a href="/bundles">Bundles &amp; savings</a></li>
+          <li><a href="/negozio">Italian shop (Negozio)</a></li>
         </ul>
       </div>
       <div>
