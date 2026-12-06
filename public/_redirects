@@ -1,3 +1,4 @@
+/bundles /books 301
 /negozio /books 301
 /negozio/* /books/:splat 301
 /checkout/* /books 302

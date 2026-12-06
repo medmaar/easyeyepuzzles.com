@@ -64,7 +64,7 @@
       document.querySelectorAll('[data-filter]').forEach(function (b) {
         b.setAttribute('aria-pressed', String(state[b.dataset.filter] === b.dataset.value));
       });
-      if (count) count.textContent = shown === 1 ? 'Showing 1 book' : 'Showing ' + shown + ' books';
+      if (count) count.textContent = shown === 1 ? 'Showing 1 item' : 'Showing ' + shown + ' items';
       if (soon) soon.classList.toggle('show', shown === 0);
       var q = new URLSearchParams();
       if (state.lang !== 'all') q.set('lang', state.lang);

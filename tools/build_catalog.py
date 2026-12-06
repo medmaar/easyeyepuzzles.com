@@ -4,8 +4,7 @@
 Generates:
   public/books/<id>.html   one page per product (books and bundles), each with
                            its own Hotmart overlay checkout ("offer" code)
-  public/books.html        the single books listing
-  public/bundles.html      the bundles listing
+  public/books.html        the shop: all books and bundles in one listing
 
 The site header and footer are copied from public/about.html, so edit them there
 (and in the other static pages) and re-run this script.
@@ -183,7 +182,7 @@ def product_page(p):
     if related:
         rel_html = f'''<section class="section-alt" aria-labelledby="save">
   <div class="container">
-    <div class="section-head"><div><h2 id="save">Save with a bundle</h2><p>This book is also part of these bundles.</p></div><a class="btn btn-ghost" href="/bundles">All bundles</a></div>
+    <div class="section-head"><div><h2 id="save">Save with a bundle</h2><p>This book is also part of these bundles.</p></div><a class="btn btn-ghost" href="/books">Shop everything</a></div>
     <div class="book-grid">
 {chr(10).join(card(q) for q in related)}
     </div>
@@ -195,7 +194,7 @@ def product_page(p):
           'offers': {'@type': 'Offer', 'price': '%d.00' % p['price'], 'priceCurrency': 'USD', 'url': SITE + url(p),
                      'availability': 'https://schema.org/InStock'}}
     if not bundle: ld.update({'numberOfPages': p['pages'], 'bookFormat': 'https://schema.org/EBook'})
-    crumb = '<a href="/bundles">Bundles</a>' if bundle else '<a href="/books">Books</a>'
+    crumb = '<a href="/books">Shop</a>'
     main = f'''{STYLE}
 <section>
   <div class="container">
@@ -227,46 +226,33 @@ def product_page(p):
 </section>
 {rel_html}
 {CHECKOUT_JS.replace('__OFFER__', p['offer'])}'''
-    return page(url(p), '/bundles' if bundle else '/books', f'{short} ({sub})', p['summary'][:157].rsplit(' ', 1)[0] + '…' if len(p['summary']) > 160 else p['summary'], img(p), ld, main)
+    return page(url(p), '/books', f'{short} ({sub})', p['summary'][:157].rsplit(' ', 1)[0] + '…' if len(p['summary']) > 160 else p['summary'], img(p), ld, main)
 
 os.makedirs(os.path.join(PUB, 'books'), exist_ok=True)
 for p in products:
     open(os.path.join(PUB, 'books', p['id'] + '.html'), 'w', encoding='utf-8').write(product_page(p))
 
 types = [('crossword', 'Crosswords'), ('word-search', 'Word Search'), ('activity-book', 'Activity Books')]
-chips = '<button class="chip" type="button" data-filter="type" data-value="all">All books</button>' + ''.join(
-    f'<button class="chip" type="button" data-filter="type" data-value="{k}">{v} ({sum(1 for p in singles if ptype(p) == k)})</button>' for k, v in types)
+chips = f'<button class="chip" type="button" data-filter="type" data-value="all">Everything ({len(products)})</button>' + ''.join(
+    f'<button class="chip" type="button" data-filter="type" data-value="{k}">{v} ({sum(1 for p in products if ptype(p) == k)})</button>' for k, v in types)
 books_main = f'''<section>
   <div class="container">
-    <h1>Large print Italian puzzle books</h1>
-    <p class="lead" style="max-width:62ch;color:var(--ink-soft)">Crosswords, word searches and activity books in big, clear print for seniors and readers with low vision. The puzzles are in <strong>Italian</strong>; each book is a printable PDF with full solutions. Want more than one? <a href="/bundles">Save with a bundle</a>.</p>
+    <h1>Shop large print Italian puzzle books</h1>
+    <p class="lead" style="max-width:62ch;color:var(--ink-soft)">Crosswords, word searches and activity books in big, clear print for seniors and readers with low vision, plus money-saving bundles. The puzzles are in <strong>Italian</strong>; everything is a printable PDF with full solutions.</p>
     <div class="filter-group" role="group" aria-label="Filter by puzzle type"><span class="label">Puzzle type:</span>{chips}</div>
     <p class="result-count" data-result-count aria-live="polite"></p>
     <div class="book-grid" data-catalog>
-{chr(10).join(card(p) for p in singles)}
+{chr(10).join(card(p) for p in sorted(products, key=lambda p: p['price']))}
     </div>
   </div>
 </section>'''
-open(os.path.join(PUB, 'books.html'), 'w', encoding='utf-8').write(page('/books', '/books', 'Large Print Italian Puzzle Books',
-    'Large print Italian crosswords, word searches and activity books for seniors and low vision. Printable PDFs with solutions, from $9.',
+open(os.path.join(PUB, 'books.html'), 'w', encoding='utf-8').write(page('/books', '/books', 'Shop Large Print Italian Puzzle Books',
+    'Large print Italian crosswords, word searches, activity books and bundles for seniors and low vision. Printable PDFs with solutions, from $9.',
     img(singles[0]), None, books_main))
 
-bundles_main = f'''<section>
-  <div class="container">
-    <h1>Bundles &amp; savings</h1>
-    <p class="lead" style="max-width:62ch;color:var(--ink-soft)">Get several of our large print Italian puzzle books together and pay less than buying them one by one. Every bundle is delivered as printable PDFs with full solutions.</p>
-    <div class="book-grid">
-{chr(10).join(card(p) for p in bundles)}
-    </div>
-  </div>
-</section>'''
-open(os.path.join(PUB, 'bundles.html'), 'w', encoding='utf-8').write(page('/bundles', '/bundles', 'Bundles & Savings',
-    'Save on large print Italian puzzle books with EasyEye Puzzles bundles: from 3-book sets to the complete 10-book collection.',
-    img(bundles[-1]), None, bundles_main))
-
 # sitemap
-static = ['/', '/books', '/bundles', '/about', '/contact', '/terms', '/privacy', '/refund-policy', '/shipping-policy', '/cookie-policy', '/accessibility']
+static = ['/', '/books', '/about', '/contact', '/terms', '/privacy', '/refund-policy', '/shipping-policy', '/cookie-policy', '/accessibility']
 urls = static + [url(p) for p in products]
 open(os.path.join(PUB, 'sitemap.xml'), 'w', encoding='utf-8').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
     ''.join(f'  <url><loc>{SITE}{u}</loc></url>\n' for u in urls) + '</urlset>\n')
-print('built', len(products), 'product pages, books.html, bundles.html, sitemap.xml')
+print('built', len(products), 'product pages, books.html, sitemap.xml')
