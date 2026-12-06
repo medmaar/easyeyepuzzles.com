@@ -103,14 +103,40 @@ def card(p):
 </article>'''
 
 STYLE = '''<style>
-  .buy-big { display:block; width:100%; font-size:1.6rem; padding:22px 28px; border-radius:14px; text-align:center; }
-  .price-xl { font-size:3.4rem; line-height:1; font-weight:800; }
-  .lang-note { display:flex; gap:12px; align-items:flex-start; background:#fff7dc; border:2px solid #ffc83d; border-radius:12px; padding:14px 16px; font-size:1.1rem; margin:18px 0; color:#14213d; }
-  .lang-note svg { flex:0 0 36px; width:36px; height:24px; margin-top:3px; border-radius:3px; }
-  .save-line { font-size:1.25rem; font-weight:700; margin:10px 0 16px; }
-  .en-summary { font-size:1.25rem; }
-  @media (max-width: 760px) { .book-detail .cover-lg { max-width: 230px; margin: 0 auto; } }
-  .it-desc { border-left:4px solid #ffc83d; padding-left:16px; }
+  .pd { padding-top: 28px; padding-bottom: 120px; }
+  .pd .book-detail { align-items: start; }
+  .pd h1 { margin: 0 0 6px; }
+  .pd .sub { font-size: 1.15rem; color: var(--ink-soft); margin: 0 0 18px; }
+  .pd .buy-box { margin: 0 0 18px; }
+  .price-row { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
+  .price-xl { font-size: 3.2rem; line-height: 1; font-weight: 800; }
+  .price-row s { font-size: 1.4rem; color: var(--ink-soft); }
+  .price-row .save { font-weight: 700; font-size: 1.1rem; }
+  .buy-big { display: block; width: 100%; font-size: 1.6rem; padding: 22px 28px; border-radius: 14px; text-align: center; }
+  .trust { margin: 12px 0 0; text-align: center; font-size: 1.05rem; color: var(--ink-soft); }
+  .pd .meta { font-size: 1.05rem; color: var(--ink-soft); margin: 0 0 22px; }
+  .pd .en-summary { font-size: 1.2rem; }
+  .pd .it-desc { border-left: 4px solid #ffc83d; padding-left: 16px; color: var(--ink-soft); }
+  .pd .incl { list-style: none; padding: 0; margin: 0 0 8px; font-size: 1.1rem; }
+  .pd .incl li { padding: 6px 0; border-bottom: 1px solid rgba(0,0,0,.08); }
+  .sticky-buy { position: fixed; left: 0; right: 0; bottom: 0; z-index: 900; background: #14213d; color: #fff;
+    box-shadow: 0 -8px 24px rgba(0,0,0,.25); transform: translateY(110%); transition: transform .25s ease; }
+  .sticky-buy.show { transform: none; }
+  .sticky-buy .container { display: flex; align-items: center; gap: 16px; padding-top: 12px; padding-bottom: 12px; }
+  .sticky-buy .t { flex: 1; min-width: 0; font-weight: 700; font-size: 1.1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sticky-buy .pr { font-size: 1.6rem; font-weight: 800; }
+  .sticky-buy .btn { font-size: 1.3rem; padding: 14px 26px; border-radius: 12px; }
+  @media (max-width: 760px) {
+    .pd { padding-top: 16px; }
+    .pd .book-detail { display: block; }
+    .pd .cover-lg { float: left; width: 104px; margin: 4px 16px 10px 0; }
+    .pd h1 { font-size: 1.7rem; }
+    .pd .sub { font-size: 1rem; }
+    .pd .buy-box { clear: both; }
+    .price-xl { font-size: 2.6rem; }
+    .sticky-buy .t { display: none; }
+    .sticky-buy .btn { flex: 1; }
+  }
   #custom-element-lightbox-overlay { background: #0b1326 !important; opacity: .75 !important; z-index: 9998; }
   #custom-element-lightbox-modal {
     z-index: 9999; top: 4vh !important; width: 94vw !important; max-width: 560px !important;
@@ -151,6 +177,14 @@ CHECKOUT_JS = '''<script>
     };
     document.head.appendChild(s);
   })();
+  var bar = document.querySelector('[data-sticky]'), main = document.getElementById('payment_button');
+  if (bar && 'IntersectionObserver' in window) {
+    new IntersectionObserver(function (en) {
+      var show = !en[0].isIntersecting && en[0].boundingClientRect.top < 0;
+      bar.classList.toggle('show', show); bar.setAttribute('aria-hidden', String(!show));
+      bar.querySelector('button').tabIndex = show ? 0 : -1;
+    }).observe(main);
+  }
   document.querySelectorAll('[data-buy]').forEach(function (b) {
     b.addEventListener('click', function () { document.getElementById('payment_button').click(); });
   });
@@ -161,71 +195,45 @@ IT_FLAG = '<svg viewBox="0 0 3 2" preserveAspectRatio="none" aria-hidden="true">
 def product_page(p):
     short, sub = en_title(p)
     bundle = p['kind'] == 'bundle'
-    noun = 'bundle' if bundle else 'book'
-    was = f'<s class="was" style="font-size:1.5rem;margin-left:12px" aria-label="Regular price ${p["value"]}">${p["value"]}</s>' if bundle else ''
-    save = f'<p class="save-line">You save ${p["save"]} compared with buying the {len(p["books"])} books separately.</p>' if bundle else ''
-    facts = [('Puzzle language', 'Italian'), ('Format', 'Printable PDF, 8.5 &times; 11 in')]
-    if bundle: facts.append(('Books', str(len(p['books']))))
-    facts += [('Pages', str(p['pages'])), ('Solutions', 'Included')]
-    facts_html = ''.join(f'<li><b>{k}</b>{v}</li>' for k, v in facts)
+    was = f'<s aria-label="Regular price ${p["value"]}">${p["value"]}</s><span class="save">You save ${p["save"]}</span>' if bundle else ''
+    meta = (f'{len(p["books"])} books &middot; ' if bundle else '') + f'{p["pages"]} pages &middot; printable PDF &middot; solutions included &middot; puzzles in Italian'
     incl = ''
     if bundle:
-        items = []
-        for b in p['books']:
-            q = by_pdf.get(b['pdf'])
-            name = f'<a href="{url(q)}">{e(b["english"])}</a>' if q else f'<strong>{e(b["english"])}</strong>'
-            extra = f', ${q["price"]} on its own' if q else ''
-            items.append(f'<li>{name} <span class="muted">(<span lang="it">{e(b["title"])}</span>, {b["pages"]} pages{extra})</span></li>')
-        incl = '<h2>What\'s included</h2>\n        <ul class="check-list" style="font-size:1.1rem">' + ''.join(items) + '</ul>'
-    related = [q for q in bundles if any(b['pdf'] == p['books'][0]['pdf'] for b in q['books'])] if not bundle else []
-    rel_html = ''
-    if related:
-        rel_html = f'''<section class="section-alt" aria-labelledby="save">
-  <div class="container">
-    <div class="section-head"><div><h2 id="save">Save with a bundle</h2><p>This book is also part of these bundles.</p></div><a class="btn btn-ghost" href="/books">Shop everything</a></div>
-    <div class="book-grid">
-{chr(10).join(card(q) for q in related)}
-    </div>
-  </div>
-</section>'''
+        incl = '<h2>Included</h2>\n        <ul class="incl">' + ''.join(
+            f'<li>{e(b["english"])} <span class="muted">({b["pages"]} pages)</span></li>' for b in p['books']) + '</ul>'
     ld = {'@context': 'https://schema.org', '@type': 'Product' if bundle else 'Book', 'name': short,
           'alternateName': p['title'], 'description': p['summary'], 'image': SITE + img(p), 'url': SITE + url(p),
           'inLanguage': 'it', ('brand' if bundle else 'publisher'): {'@type': 'Organization', 'name': 'EasyEye Puzzles'},
           'offers': {'@type': 'Offer', 'price': '%d.00' % p['price'], 'priceCurrency': 'USD', 'url': SITE + url(p),
                      'availability': 'https://schema.org/InStock'}}
     if not bundle: ld.update({'numberOfPages': p['pages'], 'bookFormat': 'https://schema.org/EBook'})
-    crumb = '<a href="/books">Shop</a>'
-    main = f'''{STYLE}
-<section>
+    main = f"""{STYLE}
+<section class="pd">
   <div class="container">
-    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> &rsaquo; {crumb} &rsaquo; {e(short)}</nav>
     <div class="book-detail">
       <div class="cover-lg"><img src="{img(p)}" alt="Cover of {e(short)}" width="{IMG_W}" height="{IMG_H}"></div>
       <div>
-        <div class="tags"><span class="tag tag-it">Puzzles in Italian</span><span class="tag">{e(type_label(p))}</span><span class="tag tag-lv">Large print</span></div>
-        <h1 style="margin-top:14px">{e(short)}</h1>
-        <p style="font-size:1.2rem;margin-top:-4px">{e(sub)}</p>
-        <p class="original" lang="it">Italian title: {e(p['title'])}</p>
+        <h1>{e(short)}</h1>
+        <p class="sub">{e(sub)}</p>
         <div class="buy-box">
-          <div class="price-block" style="align-items:baseline"><span class="price price-xl">${p['price']}</span>{was}<span class="muted" style="margin-left:10px">USD</span></div>
-          {save}<!-- Hotmart overlay checkout (offer {p['offer']}) -->
-          <button class="btn btn-accent buy-big" type="button" id="payment_button">Buy now &middot; ${p['price']}</button>
-          <p class="muted" style="margin:12px 0 0;font-size:1.05rem;text-align:center">&#128274; Secure checkout by Hotmart &middot; card or PayPal &middot; <a href="/refund-policy">30-day money-back guarantee</a></p>
+          <div class="price-row"><span class="price price-xl">${p['price']}</span>{was}</div>
+          <!-- Hotmart overlay checkout (offer {p['offer']}) -->
+          <button class="btn btn-accent buy-big" type="button" id="payment_button">Buy now</button>
+          <p class="trust">&#128274; Secure payment through Hotmart</p>
         </div>
-        <div class="lang-note">{IT_FLAG}<span><strong>Please note:</strong> the puzzles in this {noun} are written in <strong>Italian</strong>. You receive {'the printable PDFs' if bundle else 'a printable PDF'} by email after purchase.</span></div>
-        <ul class="facts">{facts_html}</ul>
-        <h2>About this {noun}</h2>
+        <p class="meta">{meta}</p>
         <p class="en-summary">{e(p['summary'])}</p>
         {incl}
-        <h3 style="margin-top:28px">Original description (Italian)</h3>
         <p class="it-desc" lang="it">{e(p['description'])}</p>
         <p style="margin-top:28px"><button class="btn btn-accent buy-big" type="button" data-buy>Buy now &middot; ${p['price']}</button></p>
       </div>
     </div>
   </div>
 </section>
-{rel_html}
-{CHECKOUT_JS.replace('__OFFER__', p['offer'])}'''
+<div class="sticky-buy" data-sticky aria-hidden="true">
+  <div class="container"><span class="t">{e(short)}</span><span class="pr">${p['price']}</span><button class="btn btn-accent" type="button" data-buy tabindex="-1">Buy now</button></div>
+</div>
+{CHECKOUT_JS.replace('__OFFER__', p['offer'])}"""
     return page(url(p), '/books', f'{short} ({sub})', p['summary'][:157].rsplit(' ', 1)[0] + '…' if len(p['summary']) > 160 else p['summary'], img(p), ld, main)
 
 os.makedirs(os.path.join(PUB, 'books'), exist_ok=True)

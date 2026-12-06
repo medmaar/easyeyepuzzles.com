@@ -43,14 +43,40 @@
 </header>
 <main id="main">
 <style>
-  .buy-big { display:block; width:100%; font-size:1.6rem; padding:22px 28px; border-radius:14px; text-align:center; }
-  .price-xl { font-size:3.4rem; line-height:1; font-weight:800; }
-  .lang-note { display:flex; gap:12px; align-items:flex-start; background:#fff7dc; border:2px solid #ffc83d; border-radius:12px; padding:14px 16px; font-size:1.1rem; margin:18px 0; color:#14213d; }
-  .lang-note svg { flex:0 0 36px; width:36px; height:24px; margin-top:3px; border-radius:3px; }
-  .save-line { font-size:1.25rem; font-weight:700; margin:10px 0 16px; }
-  .en-summary { font-size:1.25rem; }
-  @media (max-width: 760px) { .book-detail .cover-lg { max-width: 230px; margin: 0 auto; } }
-  .it-desc { border-left:4px solid #ffc83d; padding-left:16px; }
+  .pd { padding-top: 28px; padding-bottom: 120px; }
+  .pd .book-detail { align-items: start; }
+  .pd h1 { margin: 0 0 6px; }
+  .pd .sub { font-size: 1.15rem; color: var(--ink-soft); margin: 0 0 18px; }
+  .pd .buy-box { margin: 0 0 18px; }
+  .price-row { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
+  .price-xl { font-size: 3.2rem; line-height: 1; font-weight: 800; }
+  .price-row s { font-size: 1.4rem; color: var(--ink-soft); }
+  .price-row .save { font-weight: 700; font-size: 1.1rem; }
+  .buy-big { display: block; width: 100%; font-size: 1.6rem; padding: 22px 28px; border-radius: 14px; text-align: center; }
+  .trust { margin: 12px 0 0; text-align: center; font-size: 1.05rem; color: var(--ink-soft); }
+  .pd .meta { font-size: 1.05rem; color: var(--ink-soft); margin: 0 0 22px; }
+  .pd .en-summary { font-size: 1.2rem; }
+  .pd .it-desc { border-left: 4px solid #ffc83d; padding-left: 16px; color: var(--ink-soft); }
+  .pd .incl { list-style: none; padding: 0; margin: 0 0 8px; font-size: 1.1rem; }
+  .pd .incl li { padding: 6px 0; border-bottom: 1px solid rgba(0,0,0,.08); }
+  .sticky-buy { position: fixed; left: 0; right: 0; bottom: 0; z-index: 900; background: #14213d; color: #fff;
+    box-shadow: 0 -8px 24px rgba(0,0,0,.25); transform: translateY(110%); transition: transform .25s ease; }
+  .sticky-buy.show { transform: none; }
+  .sticky-buy .container { display: flex; align-items: center; gap: 16px; padding-top: 12px; padding-bottom: 12px; }
+  .sticky-buy .t { flex: 1; min-width: 0; font-weight: 700; font-size: 1.1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sticky-buy .pr { font-size: 1.6rem; font-weight: 800; }
+  .sticky-buy .btn { font-size: 1.3rem; padding: 14px 26px; border-radius: 12px; }
+  @media (max-width: 760px) {
+    .pd { padding-top: 16px; }
+    .pd .book-detail { display: block; }
+    .pd .cover-lg { float: left; width: 104px; margin: 4px 16px 10px 0; }
+    .pd h1 { font-size: 1.7rem; }
+    .pd .sub { font-size: 1rem; }
+    .pd .buy-box { clear: both; }
+    .price-xl { font-size: 2.6rem; }
+    .sticky-buy .t { display: none; }
+    .sticky-buy .btn { flex: 1; }
+  }
   #custom-element-lightbox-overlay { background: #0b1326 !important; opacity: .75 !important; z-index: 9998; }
   #custom-element-lightbox-modal {
     z-index: 9999; top: 4vh !important; width: 94vw !important; max-width: 560px !important;
@@ -62,36 +88,32 @@
     border: 0; background: #14213d; color: #fff; font-size: 26px; line-height: 44px; cursor: pointer; }
   .hm-close:focus-visible { outline: 3px solid #ffc83d; outline-offset: 2px; }
 </style>
-<section>
+<section class="pd">
   <div class="container">
-    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> &rsaquo; <a href="/books">Shop</a> &rsaquo; Almost Complete Collection</nav>
     <div class="book-detail">
       <div class="cover-lg"><img src="/assets/products/collezione-quasi-completa.jpg" alt="Cover of Almost Complete Collection" width="800" height="1044"></div>
       <div>
-        <div class="tags"><span class="tag tag-it">Puzzles in Italian</span><span class="tag">9-book bundle</span><span class="tag tag-lv">Large print</span></div>
-        <h1 style="margin-top:14px">Almost Complete Collection</h1>
-        <p style="font-size:1.2rem;margin-top:-4px">9 Large Print Italian Puzzle Books (PDF)</p>
-        <p class="original" lang="it">Italian title: Collezione Quasi Completa – Cofanetto di 9 Libri a Caratteri Grandi per Anziani e Adulti</p>
+        <h1>Almost Complete Collection</h1>
+        <p class="sub">9 Large Print Italian Puzzle Books (PDF)</p>
         <div class="buy-box">
-          <div class="price-block" style="align-items:baseline"><span class="price price-xl">$180</span><s class="was" style="font-size:1.5rem;margin-left:12px" aria-label="Regular price $302">$302</s><span class="muted" style="margin-left:10px">USD</span></div>
-          <p class="save-line">You save $122 compared with buying the 9 books separately.</p><!-- Hotmart overlay checkout (offer djhzygq8) -->
-          <button class="btn btn-accent buy-big" type="button" id="payment_button">Buy now &middot; $180</button>
-          <p class="muted" style="margin:12px 0 0;font-size:1.05rem;text-align:center">&#128274; Secure checkout by Hotmart &middot; card or PayPal &middot; <a href="/refund-policy">30-day money-back guarantee</a></p>
+          <div class="price-row"><span class="price price-xl">$180</span><s aria-label="Regular price $302">$302</s><span class="save">You save $122</span></div>
+          <!-- Hotmart overlay checkout (offer djhzygq8) -->
+          <button class="btn btn-accent buy-big" type="button" id="payment_button">Buy now</button>
+          <p class="trust">&#128274; Secure payment through Hotmart</p>
         </div>
-        <div class="lang-note"><svg viewBox="0 0 3 2" preserveAspectRatio="none" aria-hidden="true"><rect width="1" height="2" fill="#009246"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ce2b37"/></svg><span><strong>Please note:</strong> the puzzles in this bundle are written in <strong>Italian</strong>. You receive the printable PDFs by email after purchase.</span></div>
-        <ul class="facts"><li><b>Puzzle language</b>Italian</li><li><b>Format</b>Printable PDF, 8.5 &times; 11 in</li><li><b>Books</b>9</li><li><b>Pages</b>1128</li><li><b>Solutions</b>Included</li></ul>
-        <h2>About this bundle</h2>
+        <p class="meta">9 books &middot; 1128 pages &middot; printable PDF &middot; solutions included &middot; puzzles in Italian</p>
         <p class="en-summary">Nine books in one purchase: every crossword book, word search for grandmas and for low vision, and all three XXL activity books. 9 printable PDF books (1128 pages) with full solutions, a $122 saving versus buying them separately.</p>
-        <h2>What's included</h2>
-        <ul class="check-list" style="font-size:1.1rem"><li><a href="/books/cruciverba-facile-per-anziani">Easy Crosswords for Seniors</a> <span class="muted">(<span lang="it">Cruciverba Facile per Anziani</span>, 96 pages, $9 on its own)</span></li><li><a href="/books/cruciverba-per-ipovedenti">Crosswords for the Visually Impaired</a> <span class="muted">(<span lang="it">Cruciverba per Ipovedenti</span>, 125 pages, $18 on its own)</span></li><li><a href="/books/cruciverba-per-nonni">Crosswords for Grandparents</a> <span class="muted">(<span lang="it">Cruciverba per Nonni</span>, 123 pages, $27 on its own)</span></li><li><a href="/books/cruciverba-per-le-nonne">Crosswords for Grandmas</a> <span class="muted">(<span lang="it">Cruciverba per le Nonne</span>, 113 pages, $29 on its own)</span></li><li><a href="/books/parole-intrecciate-per-le-nonne">Word Search for Grandmas</a> <span class="muted">(<span lang="it">Parole Intrecciate per le Nonne</span>, 115 pages, $36 on its own)</span></li><li><a href="/books/parole-intrecciate-per-ipovedenti">Word Search for the Visually Impaired</a> <span class="muted">(<span lang="it">Parole Intrecciate per Ipovedenti</span>, 130 pages, $39 on its own)</span></li><li><a href="/books/libro-di-attivita-per-nonni">Activity Book for Grandparents</a> <span class="muted">(<span lang="it">Libro di Attività per Nonni</span>, 140 pages, $45 on its own)</span></li><li><a href="/books/con-amore-nonna-libro-di-attivita">With Love, Grandma – Activity Book</a> <span class="muted">(<span lang="it">Con Amore, Nonna – Libro di Attività</span>, 149 pages, $49 on its own)</span></li><li><a href="/books/buon-compleanno-nonna-libro-di-attivita">Happy Birthday Grandma! – Activity Book</a> <span class="muted">(<span lang="it">Buon Compleanno Nonna! – Libro di Attività</span>, 137 pages, $50 on its own)</span></li></ul>
-        <h3 style="margin-top:28px">Original description (Italian)</h3>
+        <h2>Included</h2>
+        <ul class="incl"><li>Easy Crosswords for Seniors <span class="muted">(96 pages)</span></li><li>Crosswords for the Visually Impaired <span class="muted">(125 pages)</span></li><li>Crosswords for Grandparents <span class="muted">(123 pages)</span></li><li>Crosswords for Grandmas <span class="muted">(113 pages)</span></li><li>Word Search for Grandmas <span class="muted">(115 pages)</span></li><li>Word Search for the Visually Impaired <span class="muted">(130 pages)</span></li><li>Activity Book for Grandparents <span class="muted">(140 pages)</span></li><li>With Love, Grandma – Activity Book <span class="muted">(149 pages)</span></li><li>Happy Birthday Grandma! – Activity Book <span class="muted">(137 pages)</span></li></ul>
         <p class="it-desc" lang="it">Nove libri in un solo acquisto: tutti i cruciverba, le parole intrecciate per nonne e per ipovedenti e tutti e tre i libri di attività XXL. Il modo più conveniente per avere quasi tutta la serie. Il cofanetto contiene 9 libri completi in PDF, per un totale di 1128 pagine a caratteri grandi, ognuno con le proprie istruzioni e le soluzioni complete. Acquistandoli insieme risparmi $122 rispetto ai singoli volumi (valore $302).</p>
         <p style="margin-top:28px"><button class="btn btn-accent buy-big" type="button" data-buy>Buy now &middot; $180</button></p>
       </div>
     </div>
   </div>
 </section>
-
+<div class="sticky-buy" data-sticky aria-hidden="true">
+  <div class="container"><span class="t">Almost Complete Collection</span><span class="pr">$180</span><button class="btn btn-accent" type="button" data-buy tabindex="-1">Buy now</button></div>
+</div>
 <script>
   (function () {
     // Hotmart picks the checkout language from the visitor's country.
@@ -120,6 +142,14 @@
     };
     document.head.appendChild(s);
   })();
+  var bar = document.querySelector('[data-sticky]'), main = document.getElementById('payment_button');
+  if (bar && 'IntersectionObserver' in window) {
+    new IntersectionObserver(function (en) {
+      var show = !en[0].isIntersecting && en[0].boundingClientRect.top < 0;
+      bar.classList.toggle('show', show); bar.setAttribute('aria-hidden', String(!show));
+      bar.querySelector('button').tabIndex = show ? 0 : -1;
+    }).observe(main);
+  }
   document.querySelectorAll('[data-buy]').forEach(function (b) {
     b.addEventListener('click', function () { document.getElementById('payment_button').click(); });
   });
