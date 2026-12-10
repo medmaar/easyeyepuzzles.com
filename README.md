@@ -12,7 +12,7 @@ tools/build_catalog.py # generates public/books/<id>.html, books.html, bundles.h
 public/                # the website (Cloudflare Pages output directory)
   assets/products/     # covers (<id>.jpg, 800 x 1044)
   _redirects           # old product URLs -> /books
-  paypal.html          # /paypal: same catalog, PayPal Payments Standard checkout (PayPal or card), generated
+  paypal.html          # /paypal: same catalog; each product has its own PayPal checkout page at /p/<id> (generated)
 ```
 
 The home, about, contact and legal pages are plain static HTML; edit them directly.
@@ -32,4 +32,4 @@ The generated pages copy their header and footer from `public/about.html`.
 
 ## PayPal shop (/paypal)
 
-`/paypal` lists the same products and checks out through PayPal (PayPal account or debit/credit card as a guest). It uses PayPal Payments Standard, so only the receiving email is needed (`PAYPAL_EMAIL` in `tools/build_catalog.py`). PayPal does not deliver the PDFs: send them by email after each payment notification. The page is noindex and not in the nav.
+`/paypal` lists the same products; each one has its own checkout page at `/p/<id>` that pays through PayPal (PayPal account or debit/credit card as a guest). It uses PayPal Payments Standard, so only the receiving email is needed (`PAYPAL_EMAIL` in `tools/build_catalog.py`). PayPal does not deliver the PDFs: send them by email after each payment notification. The page is noindex and not in the nav.
