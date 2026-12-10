@@ -302,9 +302,14 @@ PP_STYLE = '''<style>
 PP_BADGES = '<div class="pp-badges" aria-label="Payment options"><span>PayPal</span><span>Visa</span><span>Mastercard</span><span>American Express</span><span>Discover</span></div>'
 
 def pp_form(p):
-    short, _ = en_title(p)
+    short, sub = en_title(p)
+    item = f"{short} – {sub.replace('(PDF)', '(PDF eBook)')}"   # e.g. "Premium Collection – 6 Large Print Italian Puzzle Books (PDF eBook)"
+    assert len(item) <= 127, item
+    contents = (f'{len(p["books"])} books, ' if p['kind'] == 'bundle' else '') + f'{p["pages"]} pages, puzzles in Italian, solutions included'
     fields = ''.join([
-        hidden('cmd', '_xclick'), hidden('business', PAYPAL_EMAIL), hidden('item_name', short + ' (PDF)'),
+        hidden('cmd', '_xclick'), hidden('business', PAYPAL_EMAIL), hidden('item_name', item),
+        hidden('on0', 'Format'), hidden('os0', 'Digital PDF eBook, delivered by email. No physical item is shipped.'),
+        hidden('on1', 'Contents'), hidden('os1', contents),
         hidden('item_number', p['id']), hidden('amount', '%d.00' % p['price']), hidden('currency_code', 'USD'),
         hidden('quantity', '1'), hidden('no_shipping', '1'), hidden('no_note', '1'), hidden('charset', 'utf-8'),
         hidden('lc', 'US'), hidden('landing_page', 'login'), hidden('return', SITE + '/paypal-thank-you'),
@@ -314,7 +319,9 @@ def pp_form(p):
             <button class="pp-btn paypal" type="submit" data-landing="login">Pay with <b>Pay<i>Pal</i></b></button>
             <button class="pp-btn card" type="submit" data-landing="billing">&#128179; Debit or credit card</button>
           </form>
-          <p class="pp-small">&#128274; Secure checkout by PayPal. Card payments don't need a PayPal account.</p>'''
+          <p class="pp-small">&#128274; Secure checkout by PayPal. Card payments don't need a PayPal account.</p>
+          <p class="pp-small"><strong>Digital product:</strong> a printable PDF eBook sent to your email after payment. Nothing is shipped.
+            <a href="/shipping-policy">Delivery</a> &middot; <a href="/refund-policy">Refunds</a> &middot; <a href="/terms">Terms</a></p>'''
 
 PP_JS = '''<script>
   document.querySelectorAll('[data-pp-form] button[data-landing]').forEach(function (b) {
@@ -383,7 +390,7 @@ thanks_main = '''<section>
   <div class="container" style="max-width:720px;padding-top:40px;padding-bottom:60px">
     <h1>Thank you for your order!</h1>
     <p class="lead">Your PayPal payment went through. PayPal has emailed you a receipt.</p>
-    <p>We'll send your PDF to the email address on your PayPal payment. If it hasn't arrived soon, check your spam folder or <a href="/contact">contact us</a> with your PayPal transaction ID and we'll sort it out.</p>
+    <p>We'll email your PDF to the address on your PayPal payment, normally within 24 hours (see our <a href="/shipping-policy">Digital Delivery Policy</a>). If it hasn't arrived, check your spam folder or <a href="/contact">contact us</a> with your PayPal transaction ID and we'll sort it out.</p>
     <p style="margin-top:28px"><a class="btn btn-accent" href="/paypal">Back to the shop</a></p>
   </div>
 </section>'''
