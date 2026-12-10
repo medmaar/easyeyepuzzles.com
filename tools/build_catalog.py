@@ -318,16 +318,27 @@ def pp_form(p):
             {fields}
             <button class="pp-btn paypal" type="submit" data-landing="login">Pay with <b>Pay<i>Pal</i></b></button>
             <button class="pp-btn card" type="submit" data-landing="billing">&#128179; Debit or credit card</button>
-          </form>
-          <p class="pp-small">&#128274; Secure checkout by PayPal. Card payments don't need a PayPal account.</p>
-          <p class="pp-small"><strong>Digital product:</strong> a printable PDF eBook sent to your email after payment. Nothing is shipped.
-            <a href="/shipping-policy">Delivery</a> &middot; <a href="/refund-policy">Refunds</a> &middot; <a href="/terms">Terms</a></p>'''
+          </form>'''
 
 PP_JS = '''<script>
   document.querySelectorAll('[data-pp-form] button[data-landing]').forEach(function (b) {
     b.addEventListener('click', function () { b.form.landing_page.value = b.getAttribute('data-landing'); });
   });
 </script>'''
+
+PP_PAGE_STYLE = '''<style>
+  .pd { padding-bottom: 40px; }
+  .pd .buy-box { max-width: 460px; }
+  .pp-more { border-top: 1px solid rgba(127,127,127,.25); padding: 36px 0 70px; }
+  .pp-more .container > * { max-width: 760px; }
+  @media (max-width: 760px) { .pp-btn { font-size: 1.2rem; padding: 16px 14px; } .pp-btn.paypal b { font-size: 1.35rem; } }
+  .pp-more h2 { font-size: 1.4rem; margin: 28px 0 10px; }
+  .pp-more h2:first-child { margin-top: 0; }
+  .pp-more p, .pp-more li { color: var(--ink-soft); }
+  .pp-more .it-desc { border-left: 4px solid #ffc83d; padding-left: 16px; }
+  .pp-more .incl { list-style: none; padding: 0; }
+  .pp-more .incl li { padding: 6px 0; border-bottom: 1px solid rgba(127,127,127,.2); }
+</style>'''
 
 def pp_product_page(p):
     short, sub = en_title(p)
@@ -341,9 +352,9 @@ def pp_product_page(p):
     style = STYLE.split('  #custom-element-lightbox-overlay')[0] + '</style>'
     main = f"""{style}
 {PP_STYLE}
+{PP_PAGE_STYLE}
 <section class="pd">
   <div class="container">
-    <a class="pp-back" href="/paypal">&larr; All books</a>
     <div class="book-detail">
       <div class="cover-lg"><img src="{img(p)}" alt="Cover of {e(short)}" width="{IMG_W}" height="{IMG_H}"></div>
       <div>
@@ -353,13 +364,22 @@ def pp_product_page(p):
           <div class="price-row"><span class="price price-xl">${p['price']}</span>{was}</div>
           {pp_form(p)}
         </div>
-        {PP_BADGES}
-        <p class="meta">{meta}</p>
-        <p class="en-summary">{e(p['summary'])}</p>
-        {incl}
-        <p class="it-desc" lang="it">{e(p['description'])}</p>
       </div>
     </div>
+  </div>
+</section>
+<section class="pp-more">
+  <div class="container">
+    <h2>About this book</h2>
+    <p>{meta}</p>
+    <p>{e(p['summary'])}</p>
+    {incl}
+    <p class="it-desc" lang="it">{e(p['description'])}</p>
+    <h2>Digital delivery</h2>
+    <p>This is a digital product: a printable PDF eBook sent to your email after payment, normally within 24 hours. Nothing is shipped.</p>
+    <h2>Payment</h2>
+    <p>Secure checkout by PayPal. Pay with your PayPal account or with a debit or credit card (Visa, Mastercard, American Express, Discover) without a PayPal account. Prices in US dollars.</p>
+    <p><a href="/shipping-policy">Digital Delivery Policy</a> &middot; <a href="/refund-policy">Refund Policy</a> &middot; <a href="/terms">Terms of Service</a> &middot; <a href="/contact">Contact</a> &middot; <a href="/paypal">All books</a></p>
   </div>
 </section>
 {PP_JS}"""
