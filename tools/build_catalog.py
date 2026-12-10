@@ -271,7 +271,7 @@ print('built', len(products), 'product pages, books.html, sitemap.xml')
 # Uses PayPal Payments Standard, so it needs only the receiving account's
 # email: no API keys. Not linked from the nav and kept out of search engines
 # (noindex) so it doesn't compete with /books.
-PAYPAL_EMAIL = 'jerrd.politch@outlook.com'
+PAYPAL_EMAIL = 'smith.simo@outlook.com'
 PAYPAL_URL = 'https://www.paypal.com/cgi-bin/webscr'
 NOINDEX = '<meta name="robots" content="noindex">\n'
 
